@@ -16,7 +16,7 @@ export interface Settings {
   voice: number;
 }
 
-export const DEFAULTS: Settings = { sens: 1, touchSens: 1, padSens: 1, invertY: false, assist: true, autoFire: true, quality: 'auto', music: 0.55, sfx: 1, voice: 0.95 };
+export const DEFAULTS: Settings = { sens: 1, touchSens: 1, padSens: 1, invertY: false, assist: true, autoFire: false, quality: 'auto', music: 0.55, sfx: 1, voice: 0.95 };
 
 export const SETTINGS_SAVE_KEY = 'voltcore.mobile.settings.v1';
 
@@ -74,7 +74,6 @@ export class Input {
   readonly spellBtns: Record<'Arc' | 'Flare' | 'Over', HTMLDivElement>;
   readonly reloadBtn: HTMLDivElement;
   readonly swapBtn: HTMLDivElement;
-  readonly autoBtn: HTMLDivElement;
   topdown = false;
   private cursor = { x: 0, y: 0, seen: false };
   private aimStick: Stick | null = null;
@@ -178,18 +177,13 @@ export class Input {
     swapBtn.className = 'tbtn tutil tswap';
     swapBtn.setAttribute('aria-label', 'SWAP WEAPON');
     swapBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg><b class="blbl">GUN</b>`;
-    const autoBtn = document.createElement('div');
-    autoBtn.className = 'tbtn tutil tauto';
-    autoBtn.setAttribute('aria-label', 'AUTO FIRE');
-    autoBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7z"/></svg><b class="blbl">AUTO</b>`;
-    autoBtn.classList.toggle('on', this.settings.autoFire);
     const aimBase = document.createElement('div');
     aimBase.className = 'stick-base aim';
     aimBase.innerHTML = '<i class="darr u"></i><i class="darr d"></i><i class="darr l"></i><i class="darr r"></i>';
     const aimKnob = document.createElement('div');
     aimKnob.className = 'stick-knob';
     aimBase.appendChild(aimKnob);
-    layer.append(base, aimBase, fire, dash, this.spellBtns.Arc, this.spellBtns.Flare, this.spellBtns.Over, reloadBtn, swapBtn, autoBtn);
+    layer.append(base, aimBase, fire, dash, this.spellBtns.Arc, this.spellBtns.Flare, this.spellBtns.Over, reloadBtn, swapBtn);
     document.body.appendChild(layer);
     this.aimBase = aimBase;
     this.aimKnob = aimKnob;
@@ -200,7 +194,6 @@ export class Input {
     this.dashBtn = dash;
     this.reloadBtn = reloadBtn;
     this.swapBtn = swapBtn;
-    this.autoBtn = autoBtn;
     layer.addEventListener('pointerdown', (e) => this.tDown(e));
     layer.addEventListener('pointermove', (e) => this.tMove(e));
     layer.addEventListener('pointerup', (e) => this.tUp(e));
@@ -220,7 +213,6 @@ export class Input {
   setEnabled(on: boolean) {
     this.enabled = on;
     this.touchLayer.classList.toggle('on', on && this.device === 'touch');
-    this.autoBtn.classList.toggle('on', this.settings.autoFire);
     if (!on) {
       this.release();
       this.mouseFire = false;
@@ -270,15 +262,6 @@ export class Input {
       this.fireDragged = false;
       navigator.vibrate?.(10);
       this.fireBtn.classList.add('down');
-      return;
-    }
-    if (t.closest('.tauto')) {
-      this.settings.autoFire = !this.settings.autoFire;
-      saveSettings(this.settings);
-      this.autoBtn.classList.toggle('on', this.settings.autoFire);
-      navigator.vibrate?.(12);
-      this.autoBtn.classList.add('down');
-      setTimeout(() => this.autoBtn.classList.remove('down'), 140);
       return;
     }
     if (t.closest('.tdash')) {
@@ -559,7 +542,7 @@ export class Input {
       flare,
       over,
       assist,
-      autoFire: this.device === 'touch' && s.autoFire,
+      autoFire: false,
       aim,
     };
   }

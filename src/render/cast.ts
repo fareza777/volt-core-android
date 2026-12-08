@@ -67,18 +67,18 @@ void main() {
     vec4 lm = texture(uLight, vWorld.xz / uLmSize);
     float sh = keyShadow(vWorld, N);
     vec3 light = max(band(lm.rgb * 1.15 * mix(uShadowK, 1.0, sh) + uAmbient * 1.2), vec3(uMinLight)) * uGain;
-    float lit = smoothstep(-0.03, 0.05, dot(N, uKey)) * smoothstep(0.35, 0.65, sh);
-    col = alb * light * mix(vec3(0.46, 0.46, 0.6), vec3(1.0), lit);
+    float lit = smoothstep(-0.04, 0.06, dot(N, uKey)) * smoothstep(0.35, 0.65, sh);
+    col = alb * light * mix(vec3(0.36, 0.40, 0.58), vec3(1.12, 1.1, 1.06), lit);
     if (vCol.a < 0.9) {
       vec3 V = normalize(cameraPosition - vWorld);
       float sp = dot(N, normalize(uKey + V));
       bool metal = vCol.a < 0.6;
-      col += step(metal ? 0.955 : 0.985, sp) * lit * light * (metal ? 0.6 : 0.3);
+      col += step(metal ? 0.945 : 0.98, sp) * lit * light * (metal ? 0.92 : 0.45);
     }
-    col += alb * dynLight(vWorld, N, 0.0);
+    col += alb * dynLight(vWorld, N, 0.0) * 1.15;
     vec3 Vr = normalize(cameraPosition - vWorld);
-    float rim = step(0.58, 1.0 - max(dot(N, Vr), 0.0)) * smoothstep(-0.2, 0.3, N.y);
-    col += rim * light * uGlow * 0.34;
+    float rim = step(0.54, 1.0 - max(dot(N, Vr), 0.0)) * smoothstep(-0.2, 0.3, N.y);
+    col += rim * light * uGlow * 0.62;
   }
   col = mix(col, vec3(1.0, 0.97, 0.92), uFlash);
   col = mix(col, vec3(0.55, 1.15, 1.05), step(uCut - 0.03, vWorld.y));

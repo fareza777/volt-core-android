@@ -2935,19 +2935,6 @@ body.theme-light .hud {
   border-color: #ffd166;
   box-shadow: 0 0 26px rgba(255, 148, 48, 0.85);
 }
-.tauto {
-  border-color: rgba(140, 175, 195, 0.45);
-  color: rgba(190, 215, 230, 0.65);
-}
-.tauto.on {
-  border-color: #34f5a8;
-  background: radial-gradient(circle, rgba(16, 88, 62, 0.88), rgba(4, 28, 22, 0.92));
-  color: #5effc0;
-  box-shadow: 0 0 16px rgba(52, 245, 168, 0.45);
-}
-.tauto.on .blbl {
-  color: #5effc0;
-}
 .tdash {
   right: calc(126px + var(--sr));
   bottom: calc(18px + var(--sb));
@@ -3000,10 +2987,6 @@ body.theme-light .hud {
 .tswap {
   right: calc(204px + var(--sr));
   bottom: calc(72px + var(--sb));
-}
-.tauto {
-  right: calc(204px + var(--sr));
-  bottom: calc(124px + var(--sb));
 }
 body.upright .treload {
   right: calc(220px + var(--sr));
@@ -3116,10 +3099,6 @@ body.theme-dark {
   .tswap {
     right: calc(184px + var(--sr));
     bottom: calc(62px + var(--sb));
-  }
-  .tauto {
-    right: calc(184px + var(--sr));
-    bottom: calc(108px + var(--sb));
   }
 
   /* --- Crisp Compact Landscape Battle HUD --- */

@@ -90,7 +90,7 @@ function qualityFor(s: Settings): Quality {
     return {
       half: false,
       scale: 1,
-      maxDpr: 1.45,
+      maxDpr: 1.7,
       reflections: false,
       reflScale: 0.3,
       msaa: 0,

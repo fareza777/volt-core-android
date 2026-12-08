@@ -129,7 +129,7 @@ export class Renderer {
   set debugView(v: number) {
     this.postMat.uniforms.uDebug.value = v;
   }
-  fx = { ao: 0.5, aoRadius: 0.7, ink: 0.62, sharp: 0.58 };
+  fx = { ao: 0.5, aoRadius: 0.7, ink: 0.68, sharp: 0.75 };
   private fsScene = new THREE.Scene();
   private fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private fsQuad: THREE.Mesh;
@@ -215,8 +215,8 @@ export class Renderer {
         uGrime: { value: new THREE.Vector3(1, 1, 1) },
         uPatch: { value: 2 },
         uPatchWet: { value: 0 },
-        uBump: { value: 6.0 },
-        uRelief: { value: 1.6 },
+        uBump: { value: 7.5 },
+        uRelief: { value: 2.2 },
       },
     });
     this.propMat = new THREE.ShaderMaterial({
@@ -245,7 +245,7 @@ export class Renderer {
     const fsGeo = new THREE.BufferGeometry();
     fsGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     fsGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
-    this.brightMat = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: BRIGHT_FRAG, uniforms: { uScene: { value: null }, uThreshold: { value: this.hdr ? 1.0 : 0.82 } }, depthTest: false, depthWrite: false });
+    this.brightMat = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: BRIGHT_FRAG, uniforms: { uScene: { value: null }, uThreshold: { value: this.hdr ? 1.0 : 0.68 } }, depthTest: false, depthWrite: false });
     this.blurMat = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: BLUR_FRAG, uniforms: { uTex: { value: null }, uDir: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false });
     const depthU = { uDepth: { value: this.rtScene.depthTexture }, uProjInv: { value: this.camera.projectionMatrixInverse } };
     this.aoMat = new THREE.ShaderMaterial({
@@ -287,7 +287,7 @@ export class Renderer {
         uBloom2: { value: this.rtQ1.texture },
         uRes: { value: new THREE.Vector2(1, 1) },
         uFrame: { value: 0 },
-        uBloomK: { value: 0.18 },
+        uBloomK: { value: 0.36 },
         uLift: { value: new THREE.Vector3() },
         uGain: { value: new THREE.Vector3(1, 1, 1) },
         uSat: { value: 1 },
@@ -435,7 +435,7 @@ export class Renderer {
     (this.worldMat.uniforms.uGrime.value as THREE.Vector3).fromArray(theme.grime);
     this.worldMat.uniforms.uPatch.value = theme.patch > 0 ? this.patchLevel(theme.patch) : 2;
     this.worldMat.uniforms.uPatchWet.value = theme.patchWet ? 1 : 0;
-    pu.uSat.value = theme.grade.sat * (this.wallH ? 1.08 : 1);
+    pu.uSat.value = theme.grade.sat * (this.wallH ? 1.24 : 1.08);
     pu.uMist.value = this.quality.mist === false ? 0 : (this.wallH ? theme.mist * 0.35 : theme.mist);
     this.floorDecals.setFloor(placeFloorDecals(plan, theme.key));
     (pu.uMistCol.value as THREE.Vector3).fromArray(theme.mistCol);

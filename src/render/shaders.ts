@@ -236,31 +236,33 @@ void main() {
   } else if (N.y < -0.5) {
     Lt *= 0.5;
   }
-  vec3 light = band(Lt + uAmbient * (0.6 + 0.4 * ao));
+  vec3 light = band(Lt + uAmbient * (0.55 + 0.45 * ao));
   light += dynLight(vWorld, Np, 0.0);
-  vec3 col = albedo * light * mix(0.6, 1.0, ao);
+  vec3 col = albedo * light * mix(0.42, 1.08, ao);
   vec3 V = normalize(cameraPosition - vWorld);
-  float gloss = (N.y > 0.5 ? 0.22 : 0.1) + 0.6 * waterK;
-  float shine = mix(18.0, 60.0, waterK);
-  col += pow(max(dot(Np, normalize(uKeyDir + V)), 0.0), shine) * gloss * sh * (Lt * 0.8 + uAmbient);
-  col += dynGlint(vWorld, Np, V, shine * 1.5) * gloss * 1.6;
+  float gloss = (N.y > 0.5 ? 0.34 : 0.16) + 0.78 * waterK;
+  float shine = mix(20.0, 68.0, waterK);
+  col += pow(max(dot(Np, normalize(uKeyDir + V)), 0.0), shine) * gloss * sh * (Lt * 1.05 + uAmbient * 1.2);
+  col += dynGlint(vWorld, Np, V, shine * 1.4) * gloss * 2.1;
   if (btop) {
     float d = rimOf(vUv, bm & 255).x * 3.0;
-    col *= 1.0 + 0.55 * (1.0 - smoothstep(0.03, 0.06, d));
-    col *= 1.0 - 0.28 * (smoothstep(0.075, 0.09, d) - smoothstep(0.11, 0.13, d));
+    col *= 1.0 + 0.65 * (1.0 - smoothstep(0.03, 0.06, d));
+    col *= 1.0 - 0.32 * (smoothstep(0.075, 0.09, d) - smoothstep(0.11, 0.13, d));
   }
 
-  if (N.y > 0.5 && uReflOn > 0.5) {
-    float wet = vWet;
-    float puddle = waterK;
-    if (puddle > 0.01) {
+  if (N.y > 0.5 && waterK > 0.01) {
+    float fres = 0.25 + 0.75 * pow(1.0 - max(V.y, 0.0), 3.0);
+    if (uReflOn > 0.5) {
+      float wet = vWet;
       vec2 rip = slope * (wet > 0.99 ? 0.07 : 0.025) * uRipple;
       vec4 rp = uReflMat * vec4(vWorld, 1.0);
       vec3 refl = texture(uRefl, rp.xy / rp.w + rip).rgb;
-      vec3 V = normalize(cameraPosition - vWorld);
-      float fres = 0.3 + 0.7 * pow(1.0 - max(V.y, 0.0), 3.0);
-      float k = puddle * fres * (wet > 0.99 ? 0.85 : 0.7);
+      float k = waterK * fres * (wet > 0.99 ? 0.85 : 0.7);
       col = mix(col, col * 0.3 + refl * 0.95, k);
+    } else {
+      // Zero-cost cyberpunk wet floor sheen on mobile (glossy puddle depth without planar mirror pass)
+      vec3 sheen = (Lt * 0.85 + vec3(0.06, 0.24, 0.32)) * fres * waterK;
+      col = col * mix(1.0, 0.72, waterK * 0.6) + sheen * 0.82;
     }
   }
   gl_FragColor = vec4(applyFog(col, vWorld), 1.0);
@@ -566,9 +568,11 @@ uniform float uThreshold;
 varying vec2 vUv;
 void main() {
   vec3 c = texture(uScene, vUv).rgb;
-  float l = max(c.r, max(c.g, c.b));
-  float k = smoothstep(uThreshold, uThreshold + 0.6, l);
-  gl_FragColor = vec4(c * k, 1.0);
+  float mx = max(c.r, max(c.g, c.b));
+  float mn = min(c.r, min(c.g, c.b));
+  float l = mx + (mx - mn) * 0.35;
+  float k = smoothstep(uThreshold, uThreshold + 0.45, l);
+  gl_FragColor = vec4(c * k * 1.35, 1.0);
 }
 `;
 
@@ -757,8 +761,10 @@ void main() {
     }
   }
   col += (texture(uBloom, uv).rgb * 0.6 + texture(uBloom2, uv).rgb * 0.4) * uBloomK;
-  col = mix(col / (1.0 + col * 0.22) * 1.12, aces(col * 0.9), 0.65);
+  col = mix(col / (1.0 + col * 0.22) * 1.12, aces(col * 0.95), 0.68);
   col = uLift + col * (uGain - uLift);
+  col = clamp(col, 0.0, 1.0);
+  col = mix(col, col * col * (3.0 - 2.0 * col), 0.24);
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l), col, uSat);
   float side = 0.6 + 0.8 * max(0.0, dot(c * inversesqrt(max(r2, 1e-5)), uHurtDir));

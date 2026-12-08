@@ -98,7 +98,7 @@ const ONBOARD_SLIDES = [
   {
     eyebrow: 'STEP 1 OF 3 · CONTROLS',
     title: 'MOVE, AIM & ROLL',
-    body: 'Use the left thumbstick to move and drag the right thumbstick to aim and fire automatically. Tap ROLL to phase invulnerably straight through enemy plasma rings, and unleash ARC Pulse, Thermite Flare, and Overdrive when surrounded.',
+    body: 'Use the floating left D-pad to move and dodge. Tap or hold FIRE to smart-lock the nearest hostile, or drag FIRE to aim manually. Tap ROLL to phase through plasma rings and trigger ARC, FLARE, and OVERDRIVE.',
   },
   {
     eyebrow: 'STEP 2 OF 3 · VOLT COUNTER & MODS',
