@@ -1,0 +1,25 @@
+{
+  "appId": "com.f7developer.voltcore",
+  "appName": "VOLT CORE",
+  "webDir": "dist",
+  "backgroundColor": "#07060C",
+  "android": {
+    "backgroundColor": "#07060C",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 350,
+      "launchAutoHide": true,
+      "backgroundColor": "#07060C",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "LIGHT",
+      "backgroundColor": "#f4f8fb"
+    }
+  }
+}
