@@ -707,7 +707,13 @@ export class Game implements FoeWorld {
       if (inp.reload) p.startReload(sfxHere);
       const can = p.updateGun(dt, sfxHere);
       let trigger = inp.fire;
-      if (!trigger && inp.autoFire && this.target && this.onTarget(this.target)) trigger = true;
+      if (!trigger && inp.autoFire) {
+        if (this.td) {
+          if (this.findNearestFoe(19)) trigger = true;
+        } else if (this.target && this.onTarget(this.target)) {
+          trigger = true;
+        }
+      }
       if (!trigger) p.dryClick = false;
       const rolling = p.dashT > 0;
       if (can && trigger && !rolling) this.tryFire(inp.assist);
@@ -806,6 +812,26 @@ export class Game implements FoeWorld {
     return EYE;
   }
 
+  private findNearestFoe(maxDist = 20): Foe | null {
+    const p = this.player;
+    let best: Foe | null = null;
+    let bestD = Infinity;
+    for (const f of this.foes) {
+      if (!f.alive || f.hidden || f.alpha < 0.5 || f.state === 'spawn') continue;
+      const dx = f.x - p.x;
+      const dz = f.z - p.z;
+      const d = Math.hypot(dx, dz);
+      if (d > maxDist || d < 0.25) continue;
+      if (!this.level.los(p.x, TD_GUN_Y, p.z, f.x, TD_GUN_Y, f.z)) continue;
+      const score = f === this.target ? d * 0.84 : d;
+      if (score < bestD) {
+        bestD = score;
+        best = f;
+      }
+    }
+    return best;
+  }
+
   private aimFromAbove(inp: GameInput) {
     const p = this.player;
     const td = this.td!;
@@ -823,9 +849,20 @@ export class Game implements FoeWorld {
       ax = (a.x / l) * 6;
       az = (-a.y / l) * 6;
     } else {
-      const d = Math.max(0.5, Math.hypot(ax, az));
-      ax = -Math.sin(p.yaw) * d;
-      az = -Math.cos(p.yaw) * d;
+      // Hybrid Smart Auto-Aim: lock onto nearest visible hostile when firing or Auto-Fire is active
+      const autoLock = (inp.fire || inp.autoFire) ? this.findNearestFoe(20) : null;
+      if (autoLock) {
+        ax = autoLock.x - p.x;
+        az = autoLock.z - p.z;
+        this.target = autoLock;
+      } else if (Math.hypot(inp.mx, inp.my) > 0.15) {
+        ax = inp.mx * 5.5;
+        az = -inp.my * 5.5;
+      } else {
+        const d = Math.max(0.5, Math.hypot(ax, az));
+        ax = -Math.sin(p.yaw) * d;
+        az = -Math.cos(p.yaw) * d;
+      }
     }
     if (Math.hypot(ax, az) > 0.35) p.yaw = Math.atan2(-ax, -az);
     td.aimX = p.x + ax;

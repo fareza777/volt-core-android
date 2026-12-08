@@ -58,7 +58,9 @@ export class Input {
   private stick: Stick | null = null;
   private looks = new Map<number, { x: number; y: number }>();
   private fireId = -1;
+  private fireOrigin = { x: 0, y: 0 };
   private fireLast = { x: 0, y: 0 };
+  private fireDragged = false;
   private tdx = 0;
   private tdy = 0;
   private padPrev: boolean[] = [];
@@ -72,6 +74,7 @@ export class Input {
   readonly spellBtns: Record<'Arc' | 'Flare' | 'Over', HTMLDivElement>;
   readonly reloadBtn: HTMLDivElement;
   readonly swapBtn: HTMLDivElement;
+  readonly autoBtn: HTMLDivElement;
   topdown = false;
   private cursor = { x: 0, y: 0, seen: false };
   private aimStick: Stick | null = null;
@@ -149,7 +152,8 @@ export class Input {
     base.appendChild(knob);
     const fire = document.createElement('div');
     fire.className = 'tbtn tfire';
-    fire.innerHTML = '<span>FIRE</span>';
+    fire.setAttribute('aria-label', 'FIRE');
+    fire.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><b class="blbl">FIRE</b>`;
     const dash = document.createElement('div');
     dash.className = 'tbtn tdash';
     dash.setAttribute('aria-label', 'ROLL');
@@ -174,13 +178,18 @@ export class Input {
     swapBtn.className = 'tbtn tutil tswap';
     swapBtn.setAttribute('aria-label', 'SWAP WEAPON');
     swapBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg><b class="blbl">GUN</b>`;
+    const autoBtn = document.createElement('div');
+    autoBtn.className = 'tbtn tutil tauto';
+    autoBtn.setAttribute('aria-label', 'AUTO FIRE');
+    autoBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7z"/></svg><b class="blbl">AUTO</b>`;
+    autoBtn.classList.toggle('on', this.settings.autoFire);
     const aimBase = document.createElement('div');
     aimBase.className = 'stick-base aim';
     aimBase.innerHTML = '<i class="darr u"></i><i class="darr d"></i><i class="darr l"></i><i class="darr r"></i>';
     const aimKnob = document.createElement('div');
     aimKnob.className = 'stick-knob';
     aimBase.appendChild(aimKnob);
-    layer.append(base, aimBase, fire, dash, this.spellBtns.Arc, this.spellBtns.Flare, this.spellBtns.Over, reloadBtn, swapBtn);
+    layer.append(base, aimBase, fire, dash, this.spellBtns.Arc, this.spellBtns.Flare, this.spellBtns.Over, reloadBtn, swapBtn, autoBtn);
     document.body.appendChild(layer);
     this.aimBase = aimBase;
     this.aimKnob = aimKnob;
@@ -191,6 +200,7 @@ export class Input {
     this.dashBtn = dash;
     this.reloadBtn = reloadBtn;
     this.swapBtn = swapBtn;
+    this.autoBtn = autoBtn;
     layer.addEventListener('pointerdown', (e) => this.tDown(e));
     layer.addEventListener('pointermove', (e) => this.tMove(e));
     layer.addEventListener('pointerup', (e) => this.tUp(e));
@@ -210,6 +220,7 @@ export class Input {
   setEnabled(on: boolean) {
     this.enabled = on;
     this.touchLayer.classList.toggle('on', on && this.device === 'touch');
+    this.autoBtn.classList.toggle('on', this.settings.autoFire);
     if (!on) {
       this.release();
       this.mouseFire = false;
@@ -226,6 +237,7 @@ export class Input {
     this.stick = null;
     this.looks.clear();
     this.fireId = -1;
+    this.fireDragged = false;
     this.fireBtn.classList.remove('down');
     this.stickBase.classList.remove('on');
     this.aimStick = null;
@@ -253,8 +265,20 @@ export class Input {
     this.touchLayer.setPointerCapture?.(e.pointerId);
     if (t.closest('.tfire')) {
       this.fireId = e.pointerId;
+      this.fireOrigin = { x: e.clientX, y: e.clientY };
       this.fireLast = { x: e.clientX, y: e.clientY };
+      this.fireDragged = false;
+      navigator.vibrate?.(10);
       this.fireBtn.classList.add('down');
+      return;
+    }
+    if (t.closest('.tauto')) {
+      this.settings.autoFire = !this.settings.autoFire;
+      saveSettings(this.settings);
+      this.autoBtn.classList.toggle('on', this.settings.autoFire);
+      navigator.vibrate?.(12);
+      this.autoBtn.classList.add('down');
+      setTimeout(() => this.autoBtn.classList.remove('down'), 140);
       return;
     }
     if (t.closest('.tdash')) {
@@ -352,6 +376,24 @@ export class Input {
       this.tdx += e.clientX - this.fireLast.x;
       this.tdy += e.clientY - this.fireLast.y;
       this.fireLast = { x: e.clientX, y: e.clientY };
+      if (this.topdown) {
+        const dx = e.clientX - this.fireOrigin.x;
+        const dy = e.clientY - this.fireOrigin.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 20) {
+          this.fireDragged = true;
+          const R = this.stickR();
+          const r = this.touchLayer.getBoundingClientRect();
+          this.aimBase.style.transform = `translate(${this.fireOrigin.x - r.left}px, ${this.fireOrigin.y - r.top}px)`;
+          const kl = Math.min(1, dist / R);
+          const a = Math.atan2(dy, dx);
+          this.aimKnob.style.transform = `translate(${Math.cos(a) * kl * R}px, ${Math.sin(a) * kl * R}px)`;
+          this.aimBase.classList.add('on');
+        } else {
+          this.fireDragged = false;
+          this.aimBase.classList.remove('on');
+        }
+      }
       return;
     }
     const l = this.looks.get(e.pointerId);
@@ -376,7 +418,9 @@ export class Input {
     }
     if (e.pointerId === this.fireId) {
       this.fireId = -1;
+      this.fireDragged = false;
       this.fireBtn.classList.remove('down');
+      this.aimBase.classList.remove('on');
     }
     this.looks.delete(e.pointerId);
   }
@@ -438,13 +482,18 @@ export class Input {
     if (this.topdown) {
       dyaw = dpitch = 0;
       if (this.device === 'mouse' && this.cursor.seen) aim = { kind: 'point', x: this.cursor.x, y: this.cursor.y };
-      if (this.aimStick) {
+      if (this.fireId >= 0 && this.fireDragged) {
+        const dx = this.fireLast.x - this.fireOrigin.x;
+        const dy = this.fireLast.y - this.fireOrigin.y;
+        if (Math.hypot(dx, dy) > 20) aim = { kind: 'dir', x: dx, y: -dy };
+      } else if (this.aimStick) {
         const st = this.aimStick;
-        const dx = (st.x - st.ox) / 56;
-        const dy = (st.y - st.oy) / 56;
-        if (Math.hypot(dx, dy) > 0.25) {
+        const R = this.stickR();
+        const dx = (st.x - st.ox) / R;
+        const dy = (st.y - st.oy) / R;
+        fire = true;
+        if (Math.hypot(dx, dy) > 0.18) {
           aim = { kind: 'dir', x: dx, y: -dy };
-          fire = true;
         }
       }
     }
@@ -510,7 +559,7 @@ export class Input {
       flare,
       over,
       assist,
-      autoFire: this.device === 'touch' && s.autoFire && !this.topdown,
+      autoFire: this.device === 'touch' && s.autoFire,
       aim,
     };
   }

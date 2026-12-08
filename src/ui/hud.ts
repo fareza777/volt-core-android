@@ -333,9 +333,11 @@ export class Hud {
     if (lock && !g.boss?.alive) {
       el.lock.classList.add('on');
       const blitz = g.blitzLeft();
-      const foes = `${lock.left} HOSTILE${lock.left === 1 ? '' : 'S'}`;
-      if (lock.hold) el.lock.textContent = `${lock.hold.label}  ·  ${Math.floor(lock.hold.k * 100)}%  ·  ${lock.hold.inside ? foes : 'GET BACK IN THE RING'}`;
-      else el.lock.textContent = `LOCKDOWN  ·  WAVE ${lock.wave}/${lock.waves}  ·  ${foes}${blitz > 0 ? `  ·  BLITZ ${Math.ceil(blitz)} S` : ''}`;
+      if (lock.hold) {
+        el.lock.textContent = `${Math.floor(lock.hold.k * 100)}% · ${lock.hold.inside ? `${lock.left} LEFT` : 'ENTER RING'}`;
+      } else {
+        el.lock.textContent = `W${lock.wave}/${lock.waves} · ${lock.left} LEFT${blitz > 0 ? ` · ${Math.ceil(blitz)}S` : ''}`;
+      }
       el.lock.classList.toggle('hurry', lock.hold ? !lock.hold.inside : blitz > 0 && blitz < 8);
     } else el.lock.classList.remove('on');
     const b = g.boss;
