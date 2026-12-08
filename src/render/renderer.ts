@@ -162,7 +162,8 @@ export class Renderer {
     this.camera.rotation.order = 'YXZ';
 
     const sSize = quality.shadowSize ?? (quality.half ? 1024 : 2048);
-    this.key = new KeyLight(Math.max(256, sSize || 512));
+    this.key = new KeyLight(sSize > 0 ? Math.max(256, sSize) : 16);
+    this.key.init(gl);
     const dynPos = Array.from({ length: MAX_DYN }, () => new THREE.Vector4());
     const dynCol = Array.from({ length: MAX_DYN }, () => new THREE.Vector4());
     this.U = {

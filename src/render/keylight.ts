@@ -83,6 +83,12 @@ export class KeyLight {
     this.mat.copy(this.bias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
   }
 
+  init(gl: THREE.WebGLRenderer) {
+    gl.setRenderTarget(this.target);
+    gl.clear(false, true, false);
+    gl.setRenderTarget(null);
+  }
+
   render(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
     const prev = scene.overrideMaterial;
     scene.overrideMaterial = this.depthMat;
