@@ -68,6 +68,7 @@ export class AudioEngine {
   private adMuted = false;
   private speakEnd = 0;
   private voiceCount = 0;
+  private lastSfx = new Map<string, number>();
   listener = { x: 0, z: 0, yaw: 0 };
   occluded: (x: number, z: number) => boolean = () => false;
   volMusic = 0.55;
@@ -297,7 +298,11 @@ export class AudioEngine {
   play(name: string, x?: number, z?: number, vol = 1, rate = 1, near = false) {
     const c = this.ctx;
     if (!c || !this.synth || c.state !== 'running' || this.platformMuted || this.adMuted) return;
-    if (this.voiceCount > 24) return;
+    if (this.voiceCount > 12) return;
+    const nowMs = performance.now();
+    const prev = this.lastSfx.get(name) ?? 0;
+    if (nowMs - prev < 35) return;
+    this.lastSfx.set(name, nowMs);
     const e = SFX[name];
     let g = (e?.gain ?? 0.55) * vol;
     let pan = 0;

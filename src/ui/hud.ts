@@ -32,6 +32,12 @@ export class Hud {
   private bannerT = 0;
   private radioT = 0;
   private hitT = 0;
+  private faceDrawT = 0;
+  private radarDrawT = 0;
+  private lastDmgPopAt = 0;
+  private hitClearT = 0;
+  private hurtClearT = 0;
+  private chainClearT = 0;
   device: 'mouse' | 'touch' | 'pad' = 'mouse';
   onReload: () => void = () => {};
   onGun: (i: number) => void = () => {};
@@ -194,16 +200,20 @@ export class Hud {
 
   damagePop(x: number, y: number, amount: number, crit: boolean) {
     const layer = this.el.dmgLayer;
-    if (!layer || layer.childElementCount > 24) return;
+    const maxPops = this.device === 'touch' ? 8 : 22;
+    if (!layer || layer.childElementCount >= maxPops) return;
+    const now = performance.now();
+    if (!crit && this.device === 'touch' && now - this.lastDmgPopAt < 55) return;
+    this.lastDmgPopAt = now;
     const d = document.createElement('span');
     d.className = crit ? 'dmgpop crit' : 'dmgpop';
     d.textContent = crit ? `${amount}!` : String(amount);
     const jx = (Math.random() - 0.5) * 18;
     const jy = (Math.random() - 0.5) * 10;
-    d.style.left = `${(x + jx).toFixed(1)}px`;
-    d.style.top = `${(y + jy).toFixed(1)}px`;
+    d.style.left = `${Math.round(x + jx)}px`;
+    d.style.top = `${Math.round(y + jy)}px`;
     layer.appendChild(d);
-    setTimeout(() => d.remove(), 620);
+    setTimeout(() => d.remove(), 580);
   }
 
   radioOff() {
@@ -218,31 +228,25 @@ export class Hud {
         break;
       case 'hit': {
         const m = this.el.hit;
-        m.classList.remove('show', 'kill');
-        void m.offsetWidth;
         m.classList.add('show');
-        if (e.kill) {
-          m.classList.add('kill');
-          if (Math.random() < 0.3 && this.faceAnim !== 'hurt') this.setFace('grin', 0.9);
-        }
+        m.classList.toggle('kill', !!e.kill);
+        this.hitClearT = e.kill ? 0.34 : 0.18;
+        if (e.kill && Math.random() < 0.3 && this.faceAnim !== 'hurt') this.setFace('grin', 0.9);
         break;
       }
       case 'hurt': {
         const d = this.el.dmg;
         d.style.transform = `rotate(${-e.dir}rad)`;
-        d.classList.remove('show');
-        void d.offsetWidth;
         d.classList.add('show');
+        this.hurtClearT = 0.65;
         this.setFace('hurt', 0.55);
         this.el.portrait.classList.add('hit');
         this.hitT = 0.16;
         break;
       }
       case 'chain': {
-        const c = this.el.chain;
-        c.classList.remove('bump');
-        void c.offsetWidth;
-        c.classList.add('bump');
+        this.el.chain.classList.add('bump');
+        this.chainClearT = 0.22;
         break;
       }
       case 'pickup': {
@@ -366,8 +370,28 @@ export class Hud {
       bn.classList.add('show');
       this.bannerT = this.banners.length ? 1.4 : 2.0;
     }
-    this.drawFace(g, dt);
-    this.drawRadar(g);
+    if (this.hitClearT > 0) {
+      this.hitClearT -= dt;
+      if (this.hitClearT <= 0) this.el.hit.classList.remove('show', 'kill');
+    }
+    if (this.hurtClearT > 0) {
+      this.hurtClearT -= dt;
+      if (this.hurtClearT <= 0) this.el.dmg.classList.remove('show');
+    }
+    if (this.chainClearT > 0) {
+      this.chainClearT -= dt;
+      if (this.chainClearT <= 0) this.el.chain.classList.remove('bump');
+    }
+    this.faceDrawT -= dt;
+    if (this.faceDrawT <= 0) {
+      this.faceDrawT = this.device === 'touch' ? 0.066 : 0.033;
+      this.drawFace(g, this.device === 'touch' ? 0.066 : dt);
+    }
+    this.radarDrawT -= dt;
+    if (this.radarDrawT <= 0) {
+      this.radarDrawT = this.device === 'touch' ? 0.085 : 0.033;
+      this.drawRadar(g);
+    }
   }
 
   /** 100% Original Procedural Animated VEX Cyber-Visor Portrait */

@@ -6,6 +6,13 @@ import type { DynLight, Renderer } from '../render/renderer';
 import { CRACKS, CRATER, SCAR_MAX, SCORCH, type ScarDraw } from '../render/scars';
 import type { Shards } from './shatter';
 
+const MOBILE_FX = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const FX_PUFF_CAP = MOBILE_FX ? 44 : PUFF_MAX;
+const FX_THROWN_CAP = MOBILE_FX ? 64 : 220;
+const FX_SPRITE_CAP = MOBILE_FX ? 48 : 160;
+const FX_TRACER_CAP = MOBILE_FX ? 48 : 120;
+const FX_FLASH_CAP = MOBILE_FX ? 10 : 24;
+
 export { CRACKS, CRATER, SCORCH, DUST, FIRE, SMOKE, STEAM };
 
 interface Puff extends PuffDraw {
@@ -239,7 +246,7 @@ export class Fx {
   }
 
   puff(kind: number, x: number, y: number, z: number, o: Partial<Omit<Puff, 'kind' | 'x' | 'y' | 'z'>> = {}) {
-    if (this.puffs.length >= PUFF_MAX) {
+    if (this.puffs.length >= FX_PUFF_CAP) {
       let i = this.puffs.findIndex((p) => p.kind !== FIRE);
       if (i < 0) i = 0;
       this.puffs.splice(i, 1);
@@ -682,7 +689,7 @@ export class Fx {
   splash(x: number, z: number, light: [number, number, number]) {
     const col: [number, number, number] = [0.62 * (0.35 + light[0]), 0.74 * (0.35 + light[1]), 0.76 * (0.35 + light[2])];
     for (let i = 0; i < 9; i++) {
-      if (this.thrown.length > 220) this.thrown.shift();
+      if (this.thrown.length > FX_THROWN_CAP) this.thrown.shift();
       const a = Math.random() * Math.PI * 2;
       const sp = 0.7 + Math.random() * 1.4;
       this.thrown.push({ x: x + Math.cos(a) * 0.15, y: 0.05, z: z + Math.sin(a) * 0.15, vx: Math.cos(a) * sp, vy: 2.2 + Math.random() * 1.8, vz: Math.sin(a) * sp, t: 0, life: 0.6, col });
@@ -690,8 +697,9 @@ export class Fx {
   }
 
   sparks(x: number, y: number, z: number, dx: number, dy: number, dz: number, n: number, speed = 7, spread = 1.5, col?: [number, number, number]) {
-    for (let i = 0; i < n; i++) {
-      if (this.thrown.length > 220) this.thrown.shift();
+    const count = MOBILE_FX ? Math.max(1, Math.ceil(n * 0.5)) : n;
+    for (let i = 0; i < count; i++) {
+      if (this.thrown.length > FX_THROWN_CAP) this.thrown.shift();
       const ux = dx + (Math.random() - 0.5) * spread;
       const uy = dy + (Math.random() - 0.5) * spread + 0.45 * (spread / 1.5);
       const uz = dz + (Math.random() - 0.5) * spread;
@@ -703,12 +711,12 @@ export class Fx {
 
   spawn(key: string, x: number, y: number, z: number, o: Partial<Pick<SpriteFx, 'vy' | 'rate' | 'scale' | 'alpha' | 'blend' | 'lit' | 'tint'>> = {}) {
     if (!this.atlas.anims[key]) return;
-    if (this.sprites.length > 160) this.sprites.shift();
+    if (this.sprites.length > FX_SPRITE_CAP) this.sprites.shift();
     this.sprites.push({ key, x, y, z, vy: o.vy ?? 0, t: 0, rate: o.rate ?? 1, scale: o.scale ?? 1, alpha: o.alpha ?? 1, blend: o.blend ?? false, lit: o.lit ?? false, tint: o.tint });
   }
 
   tracer(ax: number, ay: number, az: number, bx: number, by: number, bz: number, color: [number, number, number], life = 0.07, a = 0.9, px = 1.4) {
-    if (this.tracers.length > 120) this.tracers.shift();
+    if (this.tracers.length > FX_TRACER_CAP) this.tracers.shift();
     this.tracers.push({ ax, ay, az, bx, by, bz, t: 0, life, r: color[0], g: color[1], b: color[2], a, px });
   }
 
@@ -725,7 +733,7 @@ export class Fx {
   }
 
   flash(x: number, y: number, z: number, r: number, g: number, b: number, radius: number, life: number) {
-    if (this.flashes.length > 24) this.flashes.shift();
+    if (this.flashes.length > FX_FLASH_CAP) this.flashes.shift();
     this.flashes.push({ x, y, z, r, g, b, radius, t: 0, life, k: 1 });
   }
 

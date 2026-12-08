@@ -50,6 +50,7 @@ export interface Quality {
   fastBloom?: boolean;
   hdr?: boolean;
   mist?: boolean;
+  maxLights?: number;
 }
 
 export interface DynLight {
@@ -512,12 +513,14 @@ export class Renderer {
     } else {
       this.rtRefl.setSize(2, 2);
     }
-    this.rtA.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
-    this.rtB.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
     if (this.quality.fastBloom) {
+      this.rtA.setSize(Math.max(2, vw >> 2), Math.max(2, vh >> 2));
+      this.rtB.setSize(Math.max(2, vw >> 2), Math.max(2, vh >> 2));
       this.rtQ1.setSize(2, 2);
       this.rtQ2.setSize(2, 2);
     } else {
+      this.rtA.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
+      this.rtB.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
       this.rtQ1.setSize(Math.max(2, vw >> 2), Math.max(2, vh >> 2));
       this.rtQ2.setSize(Math.max(2, vw >> 2), Math.max(2, vh >> 2));
     }
@@ -554,7 +557,8 @@ export class Renderer {
       pick.push({ l, s: d });
     }
     pick.sort((a, b) => a.s - b.s);
-    const n = Math.min(MAX_DYN, pick.length);
+    const lim = this.quality.maxLights ?? MAX_DYN;
+    const n = Math.min(lim, pick.length);
     const P = this.U.uDynPos.value as THREE.Vector4[];
     const C = this.U.uDynCol.value as THREE.Vector4[];
     for (let i = 0; i < n; i++) {
@@ -599,7 +603,12 @@ export class Renderer {
       this.key.aim(focus.x, focus.z);
       this.key.render(gl, this.scene);
     }
-    this.motes.update(focus.x, focus.z, Math.max(1.2, this.vh / 560));
+    if (!this.quality.fastBloom) {
+      this.motes.points.visible = true;
+      this.motes.update(focus.x, focus.z, Math.max(1.2, this.vh / 560));
+    } else {
+      this.motes.points.visible = false;
+    }
 
     const wu = this.worldMat.uniforms;
     const reflect = this.quality.reflections && this.wet > 0.01;

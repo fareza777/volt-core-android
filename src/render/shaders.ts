@@ -712,11 +712,7 @@ void main() {
   vec2 uv = vUv;
   vec2 c = uv - 0.5;
   float r2 = dot(c, c);
-  vec2 ca = c * r2 * 0.0012;
-  vec3 col;
-  col.r = texture(uScene, uv + ca).r;
-  col.g = texture(uScene, uv).g;
-  col.b = texture(uScene, uv - ca).b;
+  vec3 col = texture(uScene, uv).rgb;
   if (uSharp > 0.0) {
     vec3 n0 = texture(uScene, uv + vec2(uTexel.x, 0.0)).rgb;
     vec3 n1 = texture(uScene, uv - vec2(uTexel.x, 0.0)).rgb;
@@ -747,13 +743,18 @@ void main() {
     col *= mix(1.0, ao, uAOK * (1.0 - smoothstep(0.9, 2.2, l0)));
   }
   if (uInkK > 0.0) {
-    float z0 = -viewPos(uv).z;
-    float zl = -viewPos(uv - vec2(uTexel.x, 0.0)).z;
-    float zr = -viewPos(uv + vec2(uTexel.x, 0.0)).z;
-    float zu = -viewPos(uv + vec2(0.0, uTexel.y)).z;
-    float zd = -viewPos(uv - vec2(0.0, uTexel.y)).z;
-    float jump = (max(max(zl, zr), max(zu, zd)) - z0) / z0;
-    col *= 1.0 - uInkK * smoothstep(0.018, 0.04, jump) * step(texture(uDepth, uv).r, 0.9999);
+    float p23 = uProjInv[2][3];
+    float p33 = uProjInv[3][3];
+    float d0 = texture(uDepth, uv).r;
+    if (d0 < 0.9999) {
+      float z0 = 1.0 / (p23 * (d0 * 2.0 - 1.0) + p33);
+      float zl = 1.0 / (p23 * (texture(uDepth, uv - vec2(uTexel.x, 0.0)).r * 2.0 - 1.0) + p33);
+      float zr = 1.0 / (p23 * (texture(uDepth, uv + vec2(uTexel.x, 0.0)).r * 2.0 - 1.0) + p33);
+      float zu = 1.0 / (p23 * (texture(uDepth, uv + vec2(0.0, uTexel.y)).r * 2.0 - 1.0) + p33);
+      float zd = 1.0 / (p23 * (texture(uDepth, uv - vec2(0.0, uTexel.y)).r * 2.0 - 1.0) + p33);
+      float jump = (max(max(zl, zr), max(zu, zd)) - z0) / z0;
+      col *= 1.0 - uInkK * smoothstep(0.018, 0.04, jump);
+    }
   }
   col += (texture(uBloom, uv).rgb * 0.6 + texture(uBloom2, uv).rgb * 0.4) * uBloomK;
   col = mix(col / (1.0 + col * 0.22) * 1.12, aces(col * 0.9), 0.65);

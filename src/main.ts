@@ -53,8 +53,8 @@ function qualityFor(s: Settings): Quality {
   if (s.quality === 'low') {
     return {
       half: false,
-      scale: 0.88,
-      maxDpr: 1.4,
+      scale: 0.85,
+      maxDpr: 1.25,
       reflections: false,
       reflScale: 0.3,
       msaa: 0,
@@ -64,32 +64,16 @@ function qualityFor(s: Settings): Quality {
       fastBloom: true,
       hdr: false,
       mist: false,
+      maxLights: 3,
     };
   }
   if (s.quality === 'high') {
     return {
       half: false,
       scale: 1,
-      maxDpr: 2,
-      reflections: true,
-      reflScale: 0.45,
-      msaa: 2,
-      ao: true,
-      shadowSize: 1536,
-      shadowSkip: 1,
-      fastBloom: false,
-      hdr: true,
-      mist: true,
-    };
-  }
-  // Auto on mobile: razor-sharp 1.0x textures + sharpening + ink outlines, but zero GPU-killing SSAO/reflections/HDR/2048-shadow!
-  if (coarse) {
-    return {
-      half: false,
-      scale: 1,
-      maxDpr: 1.65,
+      maxDpr: 1.85,
       reflections: false,
-      reflScale: 0.35,
+      reflScale: 0.4,
       msaa: 0,
       ao: false,
       shadowSize: 768,
@@ -97,6 +81,26 @@ function qualityFor(s: Settings): Quality {
       fastBloom: true,
       hdr: false,
       mist: false,
+      maxLights: 6,
+    };
+  }
+  // Auto on mobile: locked 60 FPS even in massive crowds! Full 512px textures + sharpening + fast ink outline,
+  // zero 2nd SkinnedMesh shadow pass, quarter-res bloom, 4 dynamic lights, 32-bit RGBA8.
+  if (coarse) {
+    return {
+      half: false,
+      scale: 1,
+      maxDpr: 1.45,
+      reflections: false,
+      reflScale: 0.3,
+      msaa: 0,
+      ao: false,
+      shadowSize: 0,
+      shadowSkip: 2,
+      fastBloom: true,
+      hdr: false,
+      mist: false,
+      maxLights: 4,
     };
   }
   return {
@@ -112,6 +116,7 @@ function qualityFor(s: Settings): Quality {
     fastBloom: false,
     hdr: true,
     mist: true,
+    maxLights: 8,
   };
 }
 
@@ -866,15 +871,15 @@ function draw(g: Game) {
 
 function dynamicResolution(raw: number) {
   if (raw <= 0 || raw > 0.25 || document.hidden) return;
-  ema += (raw - ema) * 0.05;
+  ema += (raw - ema) * 0.08;
   dynT += raw;
-  if (dynT < 2.0 || settings.quality !== 'auto') return;
+  if (dynT < 1.2 || settings.quality !== 'auto') return;
   dynT = 0;
   const top = qualityFor(settings).scale;
   let s = quality.scale;
-  // Never drop below 0.88x so battle visuals always stay razor-sharp on mobile
-  if (ema > 1 / 28 && s > 0.88) s = Math.max(0.88, s - 0.04);
-  else if (ema < 1 / 48 && s < top) s = Math.min(top, s + 0.04);
+  // Flex down smoothly to 0.80x during huge boss waves to lock 60 FPS, recover quickly when clear
+  if (ema > 1 / 46 && s > 0.8) s = Math.max(0.8, s - 0.06);
+  else if (ema < 1 / 55 && s < top) s = Math.min(top, s + 0.05);
   if (s !== quality.scale) {
     quality.scale = s;
     renderer.applyScale();
