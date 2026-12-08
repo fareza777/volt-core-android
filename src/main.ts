@@ -50,9 +50,16 @@ const settings = loadSettings();
 const coarse = matchMedia('(pointer: coarse)').matches;
 
 function qualityFor(s: Settings): Quality {
-  const low = s.quality === 'low' || (s.quality === 'auto' && coarse);
-  if (low) return { half: true, scale: 0.78, maxDpr: 2, reflections: true, reflScale: 0.35, msaa: 2 };
-  if (s.quality === 'high') return { half: false, scale: 1, maxDpr: 2, reflections: true, reflScale: 0.5, msaa: 4 };
+  if (s.quality === 'low') {
+    return { half: false, scale: 0.9, maxDpr: 1.75, reflections: false, reflScale: 0.35, msaa: 0 };
+  }
+  if (s.quality === 'high') {
+    return { half: false, scale: 1, maxDpr: 2.5, reflections: true, reflScale: 0.5, msaa: 4 };
+  }
+  // Auto: keep full crisp 1.0x native resolution & sharp textures on mobile (no 0.78x/@half blur!)
+  if (coarse) {
+    return { half: false, scale: 1, maxDpr: 2, reflections: true, reflScale: 0.4, msaa: 2 };
+  }
   return { half: false, scale: 1, maxDpr: 2, reflections: true, reflScale: 0.5, msaa: 4 };
 }
 
@@ -810,12 +817,13 @@ function dynamicResolution(raw: number) {
   if (raw <= 0 || raw > 0.25 || document.hidden) return;
   ema += (raw - ema) * 0.05;
   dynT += raw;
-  if (dynT < 1.5 || settings.quality !== 'auto') return;
+  if (dynT < 2.0 || settings.quality !== 'auto') return;
   dynT = 0;
   const top = qualityFor(settings).scale;
   let s = quality.scale;
-  if (ema > 1 / 40 && s > 0.5) s = Math.max(0.5, s - 0.08);
-  else if (ema < 1 / 56 && s < top) s = Math.min(top, s + 0.04);
+  // Never drop below 0.88x so battle visuals always stay razor-sharp on mobile
+  if (ema > 1 / 28 && s > 0.88) s = Math.max(0.88, s - 0.04);
+  else if (ema < 1 / 48 && s < top) s = Math.min(top, s + 0.04);
   if (s !== quality.scale) {
     quality.scale = s;
     renderer.applyScale();
@@ -839,6 +847,13 @@ window.addEventListener('resize', () => {
   layout();
   renderer.resize();
   paintedPause = false;
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    layout();
+    renderer.resize();
+    paintedPause = false;
+  }, 120);
 });
 new ResizeObserver(() => {
   renderer.resize();

@@ -288,7 +288,7 @@ export class Input {
       return;
     }
     const w = window.innerWidth;
-    if (e.clientX < w * (this.upright ? 0.5 : 0.42) && !this.stick) {
+    if (e.clientX < w * (this.upright ? 0.5 : 0.46) && !this.stick) {
       this.stick = this.grab(e, this.stickBase, this.stickKnob);
       this.deck.classList.add('move');
     } else if (this.topdown) {
@@ -301,15 +301,19 @@ export class Input {
     }
   }
 
+  private stickR() {
+    return window.innerHeight <= 480 ? 44 : 54;
+  }
+
   private tMove(e: PointerEvent) {
     if (e.pointerType === 'mouse') return;
     if (this.stick && e.pointerId === this.stick.id) {
-      const R = 56;
+      const R = this.stickR();
       let dx = e.clientX - this.stick.ox;
       let dy = e.clientY - this.stick.oy;
       const l = Math.hypot(dx, dy);
-      if (l > R * 1.6) {
-        const k = (l - R * 1.6) / l;
+      if (l > R * 1.45) {
+        const k = (l - R * 1.45) / l;
         this.stick.ox += dx * k;
         this.stick.oy += dy * k;
         this.stickBase.style.transform = `translate(${this.stick.ox - this.stick.lx}px, ${this.stick.oy - this.stick.ly}px)`;
@@ -324,13 +328,13 @@ export class Input {
       return;
     }
     if (this.aimStick && e.pointerId === this.aimStick.id) {
-      const R = 56;
+      const R = this.stickR();
       const st = this.aimStick;
       let dx = e.clientX - st.ox;
       let dy = e.clientY - st.oy;
       const l = Math.hypot(dx, dy);
-      if (l > R * 1.6) {
-        const k = (l - R * 1.6) / l;
+      if (l > R * 1.45) {
+        const k = (l - R * 1.45) / l;
         st.ox += dx * k;
         st.oy += dy * k;
         this.aimBase.style.transform = `translate(${st.ox - st.lx}px, ${st.oy - st.ly}px)`;

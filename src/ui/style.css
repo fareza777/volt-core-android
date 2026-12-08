@@ -2443,7 +2443,7 @@ body.upright .screen:not(#title) {
   --banner-safe: 0px;
 }
 body.has-banner {
-  --banner-safe: 58px;
+  --banner-safe: 52px;
 }
 
 /* Dual Splash Screens */
@@ -2932,4 +2932,416 @@ body.theme-dark {
   --paper: #eef6fc;
   background: #0b1117;
   color: #eef6fc;
+}
+
+/* =========================================================================
+ * COMPACT LANDSCAPE MOBILE OPTIMIZATION (Default Landscape: 800x360..960x480)
+ * Zero scrolling on Title, ergonomic thumb-arc buttons, crisp non-overlapping HUD
+ * ========================================================================= */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root {
+    --u: clamp(8.5px, 2.35vh, 11.5px);
+  }
+
+  /* --- Floating Auto-Hide D-Pad & Aim Stick (compact crisp size) --- */
+  .stick-base::before {
+    left: -52px;
+    top: -52px;
+    width: 104px;
+    height: 104px;
+  }
+  .stick-knob {
+    left: -21px;
+    top: -21px;
+    width: 42px;
+    height: 42px;
+  }
+  .stick-base .darr {
+    border-width: 4.5px;
+  }
+  .stick-base .darr.u { left: -4.5px; top: -44px; }
+  .stick-base .darr.d { left: -4.5px; top: 35px; }
+  .stick-base .darr.l { left: -44px; top: -4.5px; }
+  .stick-base .darr.r { left: 35px; top: -4.5px; }
+
+  /* --- Ergonomic Landscape Right-Thumb Ability Arc (never overlaps top HUD/Radar) --- */
+  .tbtn .blbl {
+    bottom: 2px;
+    font-size: 7.5px;
+    padding: 1px 4px;
+    letter-spacing: 0.08em;
+  }
+  .tdash {
+    width: clamp(54px, 16vh, 64px);
+    height: clamp(54px, 16vh, 64px);
+    right: calc(114px + var(--sr));
+    bottom: calc(14px + var(--sb));
+  }
+  .tarc {
+    width: clamp(46px, 13.5vh, 54px);
+    height: clamp(46px, 13.5vh, 54px);
+    right: calc(124px + var(--sr));
+    bottom: calc(80px + var(--sb));
+  }
+  .tflare {
+    width: clamp(46px, 13.5vh, 54px);
+    height: clamp(46px, 13.5vh, 54px);
+    right: calc(70px + var(--sr));
+    bottom: calc(116px + var(--sb));
+  }
+  .tover {
+    width: clamp(48px, 14.5vh, 56px);
+    height: clamp(48px, 14.5vh, 56px);
+    right: calc(12px + var(--sr));
+    bottom: calc(122px + var(--sb));
+  }
+  .tutil {
+    width: clamp(38px, 11.2vh, 44px);
+    height: clamp(38px, 11.2vh, 44px);
+  }
+  .tutil svg {
+    width: 17px;
+    height: 17px;
+    margin-bottom: 6px;
+  }
+  .treload {
+    right: calc(180px + var(--sr));
+    bottom: calc(18px + var(--sb));
+  }
+  .tswap {
+    right: calc(182px + var(--sr));
+    bottom: calc(68px + var(--sb));
+  }
+
+  /* --- Crisp Compact Landscape Battle HUD --- */
+  body.touch .hud .vitals {
+    top: calc(8px + var(--st));
+    left: calc(10px + var(--sl));
+    gap: 6px;
+  }
+  body.touch .portrait {
+    width: 46px;
+    height: 46px;
+    padding: 2px;
+  }
+  body.touch .bars {
+    min-width: 122px;
+    padding: 4px 10px 4px 8px;
+    gap: 4px;
+  }
+  body.touch .bar {
+    height: 6px;
+  }
+  body.touch .bar-row .num {
+    font-size: 13px;
+  }
+  body.touch .bar-row .tag {
+    font-size: 9px;
+  }
+  body.touch .hud .radar {
+    top: calc(8px + var(--st));
+    right: calc(10px + var(--sr));
+    width: 66px;
+    height: 66px;
+    padding: 2px;
+  }
+  body.touch .hud .arms {
+    top: calc(8px + var(--st));
+    right: calc(82px + var(--sr));
+    padding: 4px 10px;
+  }
+  body.touch .arms .gun .name {
+    font-size: 10px;
+  }
+  body.touch .arms .ammo .mag {
+    font-size: 19px;
+  }
+  body.touch .arms .ammo .res {
+    font-size: 11px;
+  }
+  body.touch .arms .reloading {
+    font-size: 9px;
+    height: 1em;
+  }
+  body.touch .arms .chips {
+    display: none;
+  }
+  body.touch .pausebtn {
+    top: calc(8px + var(--st));
+    width: 40px;
+    height: 28px;
+  }
+  body.touch .lockinfo {
+    top: calc(40px + var(--st));
+    font-size: 10px;
+    padding: 3px 10px;
+  }
+  body.touch .bossbar {
+    top: calc(66px + var(--st));
+    width: min(340px, 44vw);
+  }
+  body.touch .hud .where {
+    bottom: calc(6px + var(--sb));
+    gap: 8px;
+    padding: 3px 10px;
+    background: rgba(3, 12, 18, 0.62);
+    border: 1px solid rgba(0, 240, 255, 0.24);
+    border-radius: 6px;
+  }
+  body.touch .hud .where .floor {
+    font-size: 13px;
+  }
+  body.touch .hud .where .score {
+    font-size: 10.5px;
+  }
+  body.touch .extract-pill {
+    top: calc(60px + var(--st));
+    left: calc(10px + var(--sl));
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+  body.touch .onboard-pill {
+    top: calc(40px + var(--st));
+    font-size: 9.5px;
+    padding: 4px 10px;
+  }
+  body.touch .radio {
+    bottom: calc(36px + var(--sb));
+    padding: 5px 10px;
+    font-size: 10.5px;
+  }
+  .banner {
+    top: 24%;
+  }
+  .banner .title {
+    font-size: 20px;
+  }
+  .banner .sub {
+    font-size: 10px;
+  }
+
+  /* --- Zero-Scroll 2-Column Landscape Title Screen --- */
+  #title {
+    padding: calc(8px + var(--st) + var(--banner-safe)) calc(18px + var(--sr)) calc(10px + var(--sb)) calc(18px + var(--sl)) !important;
+    justify-content: flex-start;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .title-top {
+    gap: 6px;
+  }
+  .stat-pill {
+    padding: 4px 9px;
+    gap: 6px;
+  }
+  .stat-pill .k {
+    font-size: 8.5px;
+  }
+  .stat-pill .v {
+    font-size: 11.5px;
+  }
+  .pill-btn {
+    padding: 4px 10px;
+    font-size: 9.5px;
+  }
+  .title-body {
+    display: grid;
+    grid-template-columns: 1.28fr 0.92fr;
+    column-gap: 16px;
+    row-gap: 7px;
+    align-items: center;
+    max-width: 100%;
+    width: 100%;
+    margin: auto 0;
+    padding-top: 0;
+  }
+  .title-body .logo {
+    grid-column: 1;
+  }
+  #title .wordmark {
+    font-size: clamp(22px, 6.2vh, 30px);
+  }
+  #title .logo .line {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    margin-top: 4px;
+  }
+  .loadout-bar {
+    grid-column: 1;
+    margin-top: 2px;
+    gap: 6px;
+  }
+  .seg {
+    font-size: 9.5px;
+    padding: 4px 8px;
+    letter-spacing: 0.1em;
+  }
+  .suit-strip {
+    grid-column: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .suit-card {
+    padding: 6px 8px;
+  }
+  .sc-nm {
+    font-size: 9.5px;
+  }
+  .sc-st {
+    font-size: 8px;
+  }
+  .sc-desc {
+    margin-top: 3px;
+    font-size: 9px;
+    line-height: 1.25;
+  }
+  .title-menu {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    margin-top: 0 !important;
+    min-width: 0;
+    gap: 7px !important;
+  }
+  .title-menu .btn.primary {
+    padding: 11px 16px;
+    font-size: 14px;
+    justify-content: center;
+  }
+  .title-menu .btn.primary i {
+    display: none;
+  }
+  .menu-sub.six {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px;
+  }
+  .menu-sub .btn {
+    padding: 7px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+
+  /* --- Compact Landscape Modals, Settings, Armory, Badges, Implant, Modpick --- */
+  .screen:not(#title):not(.splash-screen) {
+    padding: calc(10px + var(--st) + var(--banner-safe)) calc(18px + var(--sr)) calc(10px + var(--sb)) calc(18px + var(--sl));
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+  .eyebrow {
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+  .screen .head {
+    font-size: 16px;
+  }
+  .modal-card {
+    padding: 14px 18px;
+    width: min(620px, 92vw);
+  }
+  .narrative {
+    font-size: 12px;
+    line-height: 1.48;
+    margin-top: 8px;
+  }
+  .ob-dots {
+    margin-top: 10px;
+  }
+  .off-amount {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+  .armory-bar {
+    margin-top: 6px;
+    gap: 8px;
+  }
+  .armory-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: min(94vw, 760px) !important;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .arm-card {
+    padding: 8px 10px;
+  }
+  .arm-nm {
+    font-size: 10.5px;
+  }
+  .arm-desc {
+    font-size: 10px;
+    margin-top: 4px;
+    line-height: 1.25;
+  }
+  .arm-ft {
+    margin-top: 6px;
+    padding-top: 5px;
+    font-size: 9.5px;
+  }
+  .ach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: min(94vw, 740px) !important;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .ach-card {
+    padding: 8px 10px;
+  }
+  .ach-nm {
+    font-size: 10.5px;
+  }
+  .ach-desc {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  .settings {
+    gap: 7px 14px;
+    margin-top: 10px;
+    font-size: 11px;
+  }
+  .iap-box {
+    margin-top: 10px;
+  }
+  #implant .cards,
+  #modpick .cards {
+    margin-top: 10px;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .card {
+    width: min(220px, 30vw);
+    min-width: 0;
+    padding: 10px 12px;
+  }
+  .card .ico {
+    width: 24px;
+    height: 24px;
+  }
+  .card .nm {
+    font-size: 11px;
+    margin-top: 6px;
+  }
+  .card .tx {
+    font-size: 10.5px;
+    line-height: 1.32;
+    margin-top: 4px;
+  }
+  .summary-top {
+    margin-top: 8px;
+    padding: 7px 14px;
+  }
+  .grade-badge {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+  .stats {
+    margin-top: 8px;
+    font-size: 11.5px;
+    gap: 3px 20px;
+  }
+  .splash-icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 20px;
+  }
 }

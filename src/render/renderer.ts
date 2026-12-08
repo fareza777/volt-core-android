@@ -122,7 +122,7 @@ export class Renderer {
   set debugView(v: number) {
     this.postMat.uniforms.uDebug.value = v;
   }
-  fx = { ao: 0.55, aoRadius: 0.7, ink: 0.55, sharp: 0.35 };
+  fx = { ao: 0.5, aoRadius: 0.7, ink: 0.62, sharp: 0.58 };
   private fsScene = new THREE.Scene();
   private fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private fsQuad: THREE.Mesh;
@@ -278,7 +278,7 @@ export class Renderer {
         uBloom2: { value: this.rtQ1.texture },
         uRes: { value: new THREE.Vector2(1, 1) },
         uFrame: { value: 0 },
-        uBloomK: { value: 0.32 },
+        uBloomK: { value: 0.18 },
         uLift: { value: new THREE.Vector3() },
         uGain: { value: new THREE.Vector3(1, 1, 1) },
         uSat: { value: 1 },
@@ -286,7 +286,7 @@ export class Renderer {
         uFlash: { value: new THREE.Vector4() },
         uHurt: { value: 0 },
         uHurtDir: { value: new THREE.Vector2() },
-        uGrain: { value: 0.045 },
+        uGrain: { value: 0.012 },
       },
       depthTest: false,
       depthWrite: false,
@@ -427,7 +427,7 @@ export class Renderer {
     this.worldMat.uniforms.uPatch.value = theme.patch > 0 ? this.patchLevel(theme.patch) : 2;
     this.worldMat.uniforms.uPatchWet.value = theme.patchWet ? 1 : 0;
     pu.uSat.value = theme.grade.sat * (this.wallH ? 1.08 : 1);
-    pu.uMist.value = theme.mist;
+    pu.uMist.value = this.wallH ? theme.mist * 0.35 : theme.mist;
     this.floorDecals.setFloor(placeFloorDecals(plan, theme.key));
     (pu.uMistCol.value as THREE.Vector3).fromArray(theme.mistCol);
     let wet = theme.wet;
@@ -612,8 +612,8 @@ export class Renderer {
     const pu0 = this.postMat.uniforms;
     const fxOn = !this.quality.half;
     pu0.uAOK.value = fxOn ? this.fx.ao : 0;
-    pu0.uInkK.value = fxOn ? this.fx.ink : 0;
-    pu0.uSharp.value = fxOn ? this.fx.sharp : 0;
+    pu0.uInkK.value = this.fx.ink;
+    pu0.uSharp.value = this.fx.sharp;
     if (fxOn && this.fx.ao > 0) {
       const au = this.aoMat.uniforms;
       au.uRadius.value = this.fx.aoRadius;

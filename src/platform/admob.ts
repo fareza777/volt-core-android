@@ -75,7 +75,7 @@ class AdMobController {
     try {
       await AdMob.showBanner({
         adId: ADMOB_IDS.banner,
-        adSize: BannerAdSize.ADAPTIVE_BANNER,
+        adSize: BannerAdSize.BANNER,
         position: BannerAdPosition.TOP_CENTER,
         margin: 0,
         isTesting: ADMOB_IDS.isTesting,

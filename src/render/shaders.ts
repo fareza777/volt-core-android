@@ -712,7 +712,7 @@ void main() {
   vec2 uv = vUv;
   vec2 c = uv - 0.5;
   float r2 = dot(c, c);
-  vec2 ca = c * r2 * 0.0065;
+  vec2 ca = c * r2 * 0.0012;
   vec3 col;
   col.r = texture(uScene, uv + ca).r;
   col.g = texture(uScene, uv).g;
