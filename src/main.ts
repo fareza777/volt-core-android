@@ -51,16 +51,68 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 
 function qualityFor(s: Settings): Quality {
   if (s.quality === 'low') {
-    return { half: false, scale: 0.9, maxDpr: 1.75, reflections: false, reflScale: 0.35, msaa: 0 };
+    return {
+      half: false,
+      scale: 0.88,
+      maxDpr: 1.4,
+      reflections: false,
+      reflScale: 0.3,
+      msaa: 0,
+      ao: false,
+      shadowSize: 0,
+      shadowSkip: 2,
+      fastBloom: true,
+      hdr: false,
+      mist: false,
+    };
   }
   if (s.quality === 'high') {
-    return { half: false, scale: 1, maxDpr: 2.5, reflections: true, reflScale: 0.5, msaa: 4 };
+    return {
+      half: false,
+      scale: 1,
+      maxDpr: 2,
+      reflections: true,
+      reflScale: 0.45,
+      msaa: 2,
+      ao: true,
+      shadowSize: 1536,
+      shadowSkip: 1,
+      fastBloom: false,
+      hdr: true,
+      mist: true,
+    };
   }
-  // Auto: keep full crisp 1.0x native resolution & sharp textures on mobile (no 0.78x/@half blur!)
+  // Auto on mobile: razor-sharp 1.0x textures + sharpening + ink outlines, but zero GPU-killing SSAO/reflections/HDR/2048-shadow!
   if (coarse) {
-    return { half: false, scale: 1, maxDpr: 2, reflections: true, reflScale: 0.4, msaa: 2 };
+    return {
+      half: false,
+      scale: 1,
+      maxDpr: 1.65,
+      reflections: false,
+      reflScale: 0.35,
+      msaa: 0,
+      ao: false,
+      shadowSize: 768,
+      shadowSkip: 2,
+      fastBloom: true,
+      hdr: false,
+      mist: false,
+    };
   }
-  return { half: false, scale: 1, maxDpr: 2, reflections: true, reflScale: 0.5, msaa: 4 };
+  return {
+    half: false,
+    scale: 1,
+    maxDpr: 2,
+    reflections: true,
+    reflScale: 0.5,
+    msaa: 4,
+    ao: true,
+    shadowSize: 2048,
+    shadowSkip: 1,
+    fastBloom: false,
+    hdr: true,
+    mist: true,
+  };
 }
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -638,9 +690,8 @@ screens.onAct = (act) => {
 screens.onSettings = (s) => {
   audio.setVolumes(s.music, s.sfx, s.voice);
   const q = qualityFor(s);
-  quality.scale = q.scale;
-  quality.maxDpr = q.maxDpr;
-  quality.reflScale = q.reflScale;
+  Object.assign(quality, q);
+  renderer.U.uShadowOn.value = (q.shadowSize ?? 768) > 0 ? 1 : 0;
   renderer.resize();
 };
 

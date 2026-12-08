@@ -44,6 +44,12 @@ export interface Quality {
   reflections: boolean;
   reflScale: number;
   msaa: number;
+  ao?: boolean;
+  shadowSize?: number;
+  shadowSkip?: number;
+  fastBloom?: boolean;
+  hdr?: boolean;
+  mist?: boolean;
 }
 
 export interface DynLight {
@@ -150,11 +156,12 @@ export class Renderer {
     gl.toneMapping = THREE.NoToneMapping;
     gl.autoClear = false;
     this.gl = gl;
-    this.hdr = gl.extensions.has('EXT_color_buffer_float') || gl.extensions.has('EXT_color_buffer_half_float');
+    this.hdr = (quality.hdr !== false) && (gl.extensions.has('EXT_color_buffer_float') || gl.extensions.has('EXT_color_buffer_half_float'));
     const type = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
     this.camera.rotation.order = 'YXZ';
 
-    this.key = new KeyLight(quality.half ? 1024 : 2048);
+    const sSize = quality.shadowSize ?? (quality.half ? 1024 : 2048);
+    this.key = new KeyLight(Math.max(256, sSize || 512));
     const dynPos = Array.from({ length: MAX_DYN }, () => new THREE.Vector4());
     const dynCol = Array.from({ length: MAX_DYN }, () => new THREE.Vector4());
     this.U = {
@@ -171,7 +178,7 @@ export class Renderer {
       uShadow: { value: this.key.texture },
       uShadowMat: { value: this.key.mat },
       uShadowTexel: { value: 1 / this.key.size },
-      uShadowOn: { value: 1 },
+      uShadowOn: { value: (quality.shadowSize ?? 1024) > 0 ? 1 : 0 },
       uKeyDir: { value: KEY_DIR },
       uShadowK: { value: 0.5 },
     };
@@ -427,7 +434,7 @@ export class Renderer {
     this.worldMat.uniforms.uPatch.value = theme.patch > 0 ? this.patchLevel(theme.patch) : 2;
     this.worldMat.uniforms.uPatchWet.value = theme.patchWet ? 1 : 0;
     pu.uSat.value = theme.grade.sat * (this.wallH ? 1.08 : 1);
-    pu.uMist.value = this.wallH ? theme.mist * 0.35 : theme.mist;
+    pu.uMist.value = this.quality.mist === false ? 0 : (this.wallH ? theme.mist * 0.35 : theme.mist);
     this.floorDecals.setFloor(placeFloorDecals(plan, theme.key));
     (pu.uMistCol.value as THREE.Vector3).fromArray(theme.mistCol);
     let wet = theme.wet;
@@ -500,13 +507,28 @@ export class Renderer {
     this.vh = vh;
     this.rtScene.setSize(vw, vh);
     const rs = this.quality.reflScale;
-    this.rtRefl.setSize(Math.max(2, Math.round(vw * rs)), Math.max(2, Math.round(vh * rs)));
+    if (this.quality.reflections) {
+      this.rtRefl.setSize(Math.max(2, Math.round(vw * rs)), Math.max(2, Math.round(vh * rs)));
+    } else {
+      this.rtRefl.setSize(2, 2);
+    }
     this.rtA.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
     this.rtB.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
-    this.rtQ1.setSize(Math.max(2, vw >> 2), Math.max(2, vh >> 2));
-    this.rtQ2.setSize(Math.max(2, vw >> 2), Math.max(2, vh >> 2));
-    this.rtAO.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
-    this.rtAO2.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
+    if (this.quality.fastBloom) {
+      this.rtQ1.setSize(2, 2);
+      this.rtQ2.setSize(2, 2);
+    } else {
+      this.rtQ1.setSize(Math.max(2, vw >> 2), Math.max(2, vh >> 2));
+      this.rtQ2.setSize(Math.max(2, vw >> 2), Math.max(2, vh >> 2));
+    }
+    const aoOn = this.quality.ao ?? !this.quality.half;
+    if (aoOn) {
+      this.rtAO.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
+      this.rtAO2.setSize(Math.max(2, vw >> 1), Math.max(2, vh >> 1));
+    } else {
+      this.rtAO.setSize(2, 2);
+      this.rtAO2.setSize(2, 2);
+    }
     (this.aoMat.uniforms.uTexel.value as THREE.Vector2).set(1 / vw, 1 / vh);
     (this.aoBlurMat.uniforms.uTexel.value as THREE.Vector2).set(1 / vw, 1 / vh);
     (this.postMat.uniforms.uTexel.value as THREE.Vector2).set(1 / vw, 1 / vh);
@@ -572,7 +594,8 @@ export class Renderer {
     this.updateDoors();
 
     const focus = this.groundFocus();
-    if (this.U.uShadowOn.value) {
+    const sSkip = this.quality.shadowSkip ?? 1;
+    if (this.U.uShadowOn.value && (sSkip <= 1 || this.frame % sSkip === 1)) {
       this.key.aim(focus.x, focus.z);
       this.key.render(gl, this.scene);
     }
@@ -610,11 +633,11 @@ export class Renderer {
     if (this.view.update(v.pose)) gl.render(this.view.scene, this.view.cam);
 
     const pu0 = this.postMat.uniforms;
-    const fxOn = !this.quality.half;
-    pu0.uAOK.value = fxOn ? this.fx.ao : 0;
+    const aoOn = this.quality.ao ?? !this.quality.half;
+    pu0.uAOK.value = aoOn ? this.fx.ao : 0;
     pu0.uInkK.value = this.fx.ink;
     pu0.uSharp.value = this.fx.sharp;
-    if (fxOn && this.fx.ao > 0) {
+    if (aoOn && this.fx.ao > 0) {
       const au = this.aoMat.uniforms;
       au.uRadius.value = this.fx.aoRadius;
       au.uProjScale.value = this.vh / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
@@ -639,12 +662,17 @@ export class Renderer {
     bu.uTex.value = this.rtB.texture;
     (bu.uDir.value as THREE.Vector2).set(0, 1 / hh);
     this.fs(this.blurMat, this.rtA);
-    bu.uTex.value = this.rtA.texture;
-    (bu.uDir.value as THREE.Vector2).set(2 / hw, 0);
-    this.fs(this.blurMat, this.rtQ2);
-    bu.uTex.value = this.rtQ2.texture;
-    (bu.uDir.value as THREE.Vector2).set(0, 2 / hh);
-    this.fs(this.blurMat, this.rtQ1);
+    if (this.quality.fastBloom) {
+      pu0.uBloom2.value = this.rtA.texture;
+    } else {
+      pu0.uBloom2.value = this.rtQ1.texture;
+      bu.uTex.value = this.rtA.texture;
+      (bu.uDir.value as THREE.Vector2).set(2 / hw, 0);
+      this.fs(this.blurMat, this.rtQ2);
+      bu.uTex.value = this.rtQ2.texture;
+      (bu.uDir.value as THREE.Vector2).set(0, 2 / hh);
+      this.fs(this.blurMat, this.rtQ1);
+    }
 
     const pu = this.postMat.uniforms;
     pu.uFrame.value = this.frame;

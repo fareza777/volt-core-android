@@ -54,16 +54,18 @@ class AdMobController {
       await AdMob.initialize({
         initializeForTesting: ADMOB_IDS.isTesting,
       });
-      await this.preloadInterstitial();
-      await this.preloadRewarded();
-    } catch {
-      // Never block app startup if ads fail to init offline
+      console.info('[AdMob] Initialized (testing=' + ADMOB_IDS.isTesting + ')');
+      void this.preloadInterstitial();
+      void this.preloadRewarded();
+    } catch (err) {
+      this.initialized = false;
+      console.warn('[AdMob] Init error:', err);
     }
   }
 
   /**
-   * Shows a policy-compliant adaptive banner at TOP_CENTER during menus only,
-   * never overlapping gameplay controls or Android's bottom native navigation bar.
+   * Shows a policy-compliant banner at TOP_CENTER during menus only,
+   * never overlapping gameplay controls or Android's native navigation bar.
    */
   async showMenuBanner(): Promise<void> {
     if (this.adsRemoved || this.bannerVisible) return;
@@ -73,6 +75,7 @@ class AdMobController {
       return;
     }
     try {
+      if (!this.initialized) await this.init(this.adsRemoved);
       await AdMob.showBanner({
         adId: ADMOB_IDS.banner,
         adSize: BannerAdSize.BANNER,
@@ -82,9 +85,11 @@ class AdMobController {
       });
       this.bannerVisible = true;
       document.body.classList.add('has-banner');
-    } catch {
+      console.info('[AdMob] Banner shown');
+    } catch (err) {
       this.bannerVisible = false;
       document.body.classList.remove('has-banner');
+      console.warn('[AdMob] Banner failed:', err);
     }
   }
 
@@ -108,8 +113,10 @@ class AdMobController {
         isTesting: ADMOB_IDS.isTesting,
       });
       this.interstitialReady = true;
-    } catch {
+      console.info('[AdMob] Interstitial ready');
+    } catch (err) {
       this.interstitialReady = false;
+      console.warn('[AdMob] Interstitial prepare failed:', err);
     }
   }
 
@@ -121,8 +128,10 @@ class AdMobController {
         isTesting: ADMOB_IDS.isTesting,
       });
       this.rewardedReady = true;
-    } catch {
+      console.info('[AdMob] Rewarded ready');
+    } catch (err) {
       this.rewardedReady = false;
+      console.warn('[AdMob] Rewarded prepare failed:', err);
     }
   }
 

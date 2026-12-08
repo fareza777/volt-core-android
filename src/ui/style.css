@@ -48,10 +48,9 @@ body {
 
 .panel {
   position: relative;
-  background: linear-gradient(180deg, rgba(10, 30, 28, 0.62), rgba(4, 14, 15, 0.7));
+  background: linear-gradient(180deg, rgba(8, 24, 28, 0.84), rgba(3, 11, 15, 0.9));
   border: 1px solid var(--gline);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-  backdrop-filter: blur(2px);
 }
 .panel::after {
   content: '';
@@ -80,6 +79,7 @@ body {
   z-index: 5;
   opacity: 0;
   transition: opacity 0.4s;
+  contain: layout style;
 }
 .hud.on {
   opacity: 1;
@@ -2253,23 +2253,24 @@ body.upright .screen:not(#title) {
   100% { opacity: 0; transform: translate(-50%, -175%) scale(0.9); }
 }
 
-/* Achievement Toast */
+/* Achievement / System Notification Toast (sleek compact pill) */
 .ach-toast {
   position: fixed;
-  top: calc(18px + var(--st));
+  top: calc(10px + var(--st));
   left: 50%;
   transform: translate(-50%, -180%);
   opacity: 0;
   visibility: hidden;
   z-index: 50;
-  min-width: 260px;
-  padding: 10px 18px;
+  min-width: 170px;
+  max-width: min(310px, 60vw);
+  padding: 5px 12px;
   text-align: center;
   background: rgba(4, 18, 28, 0.94);
   border: 1px solid var(--amber);
-  box-shadow: 0 0 24px rgba(255, 140, 40, 0.35);
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.22s, visibility 0.22s;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.2s, visibility 0.2s;
   pointer-events: none;
 }
 .ach-toast.on {
@@ -2279,21 +2280,21 @@ body.upright .screen:not(#title) {
 }
 .toast-k {
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
+  font-size: 8px;
+  letter-spacing: 0.18em;
   color: var(--amber);
 }
 .toast-t {
   font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   color: var(--paper);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 .toast-s {
-  font-size: 11.5px;
+  font-size: 9.5px;
   color: var(--g);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 /* Ad Busy Lock Overlay (CrazyGames QA compliance) */
@@ -2416,23 +2417,78 @@ body.upright .screen:not(#title) {
   padding: 0 16px;
 }
 .mod-card {
-  border-color: var(--amber) !important;
-  background: linear-gradient(180deg, rgba(24, 18, 10, 0.88), rgba(6, 14, 22, 0.94)) !important;
+  border: 2px solid var(--amber) !important;
+  background: linear-gradient(180deg, rgba(22, 20, 14, 0.96), rgba(8, 16, 26, 0.98)) !important;
+  color: #eef9ff !important;
+}
+.mod-card .ico {
+  color: #ffb042 !important;
+}
+.mod-card .nm {
+  color: #ffffff !important;
+  font-weight: 700;
+}
+.mod-card .tx {
+  color: #d6ecf8 !important;
+}
+.mod-card .lv {
+  color: #5ef7ff !important;
+  font-weight: 700;
+}
+.mod-card .key {
+  color: #ffd08a !important;
 }
 .mod-card:hover,
 .mod-card.focus {
   border-color: var(--g) !important;
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.32);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
 }
 .mod-tag {
   display: inline-block;
-  margin-top: 8px;
-  padding: 2px 6px;
+  margin-top: 6px;
+  padding: 2px 7px;
   font-family: var(--mono);
   font-size: 9.5px;
-  letter-spacing: 0.18em;
-  background: rgba(255, 140, 46, 0.22);
-  color: var(--amber);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  background: rgba(255, 140, 46, 0.26);
+  color: #ffbe66;
+  border-radius: 3px;
+}
+/* High-contrast Light Mode Overclock & Implant cards */
+body.theme-light .mod-card {
+  background: linear-gradient(180deg, #fffdf8, #fff2da) !important;
+  border: 2px solid #d95f00 !important;
+  color: #0c1f30 !important;
+  box-shadow: 0 8px 24px rgba(14, 34, 52, 0.14);
+}
+body.theme-light .mod-card .ico {
+  color: #d95f00 !important;
+}
+body.theme-light .mod-card .nm {
+  color: #0c1f30 !important;
+}
+body.theme-light .mod-card .tx {
+  color: #263e52 !important;
+}
+body.theme-light .mod-card .lv {
+  color: #007c99 !important;
+}
+body.theme-light .mod-card .key {
+  color: #8c4800 !important;
+}
+body.theme-light .mod-tag {
+  background: #d95f00;
+  color: #ffffff;
+}
+body.theme-light .card .nm {
+  color: #0c1f30;
+}
+body.theme-light .card .tx {
+  color: #263e52;
+}
+body.theme-light .card .lv {
+  color: #007c99;
 }
 
 /* =========================================================================
@@ -3106,18 +3162,33 @@ body.theme-dark {
     padding: 4px 10px;
   }
   body.touch .radio {
-    bottom: calc(36px + var(--sb));
-    padding: 5px 10px;
-    font-size: 10.5px;
+    left: calc(10px + var(--sl));
+    right: auto;
+    bottom: calc(34px + var(--sb));
+    max-width: min(330px, 46vw);
+    padding: 4px 9px;
+    gap: 7px;
+  }
+  body.touch .radio .who {
+    font-size: 8px;
+  }
+  body.touch .radio .line {
+    font-size: 9.5px;
+    line-height: 1.25;
   }
   .banner {
-    top: 24%;
+    top: 22%;
   }
   .banner .title {
-    font-size: 20px;
+    font-size: 16px;
+    letter-spacing: 0.24em;
   }
   .banner .sub {
-    font-size: 10px;
+    font-size: 9px;
+    margin-top: 3px;
+  }
+  .banner .rule {
+    margin-top: 5px;
   }
 
   /* --- Zero-Scroll 2-Column Landscape Title Screen --- */
@@ -3308,7 +3379,7 @@ body.theme-dark {
     flex-wrap: nowrap;
   }
   .card {
-    width: min(220px, 30vw);
+    width: min(235px, 31vw);
     min-width: 0;
     padding: 10px 12px;
   }
@@ -3317,13 +3388,18 @@ body.theme-dark {
     height: 24px;
   }
   .card .nm {
-    font-size: 11px;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
     margin-top: 6px;
   }
   .card .tx {
-    font-size: 10.5px;
-    line-height: 1.32;
-    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.36;
+    margin-top: 5px;
+  }
+  .card .lv {
+    font-size: 10px;
+    margin-top: 6px;
   }
   .summary-top {
     margin-top: 8px;
