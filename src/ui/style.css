@@ -2964,7 +2964,7 @@ body.theme-dark {
   .stick-base .darr.l { left: -44px; top: -4.5px; }
   .stick-base .darr.r { left: 35px; top: -4.5px; }
 
-  /* --- Ergonomic Landscape Right-Thumb Ability Arc (never overlaps top HUD/Radar) --- */
+  /* --- Ergonomic Landscape Right-Thumb Ability Arc (extra right clearance from Android nav edge) --- */
   .tbtn .blbl {
     bottom: 2px;
     font-size: 7.5px;
@@ -2974,25 +2974,25 @@ body.theme-dark {
   .tdash {
     width: clamp(54px, 16vh, 64px);
     height: clamp(54px, 16vh, 64px);
-    right: calc(114px + var(--sr));
+    right: calc(134px + var(--sr));
     bottom: calc(14px + var(--sb));
   }
   .tarc {
     width: clamp(46px, 13.5vh, 54px);
     height: clamp(46px, 13.5vh, 54px);
-    right: calc(124px + var(--sr));
+    right: calc(144px + var(--sr));
     bottom: calc(80px + var(--sb));
   }
   .tflare {
     width: clamp(46px, 13.5vh, 54px);
     height: clamp(46px, 13.5vh, 54px);
-    right: calc(70px + var(--sr));
+    right: calc(92px + var(--sr));
     bottom: calc(116px + var(--sb));
   }
   .tover {
     width: clamp(48px, 14.5vh, 56px);
     height: clamp(48px, 14.5vh, 56px);
-    right: calc(12px + var(--sr));
+    right: calc(34px + var(--sr));
     bottom: calc(122px + var(--sb));
   }
   .tutil {
@@ -3005,11 +3005,11 @@ body.theme-dark {
     margin-bottom: 6px;
   }
   .treload {
-    right: calc(180px + var(--sr));
+    right: calc(200px + var(--sr));
     bottom: calc(18px + var(--sb));
   }
   .tswap {
-    right: calc(182px + var(--sr));
+    right: calc(202px + var(--sr));
     bottom: calc(68px + var(--sb));
   }
 
@@ -3040,14 +3040,14 @@ body.theme-dark {
   }
   body.touch .hud .radar {
     top: calc(8px + var(--st));
-    right: calc(10px + var(--sr));
+    right: calc(20px + var(--sr));
     width: 66px;
     height: 66px;
     padding: 2px;
   }
   body.touch .hud .arms {
     top: calc(8px + var(--st));
-    right: calc(82px + var(--sr));
+    right: calc(92px + var(--sr));
     padding: 4px 10px;
   }
   body.touch .arms .gun .name {
